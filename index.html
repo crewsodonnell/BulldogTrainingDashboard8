@@ -1,205 +1,235 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1-327 IN "Bulldog" Multi-Event Evaluation & Training Hub</title>
+  <title>1-327 IN "Bulldog" Tactical Evaluation Portal</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .active-nav {
-      border-bottom: 4px solid #dc2626;
-      color: #ef4444;
+      border-bottom: 4px solid #eab308; /* Yellow 500 */
+      color: #eab308;
       font-weight: 800;
     }
-    @keyframes nedryShake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-8px) rotate(-1deg); }
-      40%, 80% { transform: translateX(8px) rotate(1deg); }
-    }
-    .nedry-shake {
-      animation: nedryShake 0.5s ease-in-out;
+    /* Clean Print Styles for PDF Export */
+    @media print {
+      body { background-color: white !important; color: black !important; }
+      header, nav, button, #btn-back-hub, .shadow-md, .shadow-lg { display: none !important; }
+      #view-grade { display: block !important; }
+      input, textarea, select { 
+        background-color: transparent !important; 
+        color: black !important; 
+        border: 1px solid #999 !important; 
+      }
+      .bg-gray-900, .bg-gray-950 { background-color: transparent !important; border-color: #ddd !important; }
+      .text-yellow-500, .text-gray-300, .text-gray-400, .text-white { color: black !important; }
     }
   </style>
 </head>
 <body class="bg-gray-950 text-gray-100 min-h-screen font-sans flex flex-col justify-between">
 
   <!-- Tactical Header -->
-  <header class="bg-gray-900 border-b border-gray-800 py-4 px-4 md:px-8 sticky top-0 z-40">
+  <header class="bg-gray-900 border-b border-gray-800 py-4 px-4 md:px-8 sticky top-0 z-50">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('home')">
-        <div class="bg-red-950 border border-red-700 px-3 py-1 rounded text-red-400 font-mono font-black text-xs uppercase tracking-widest">
+      <div class="flex items-center gap-4 cursor-pointer" onclick="switchView('home')">
+        <div class="bg-yellow-500 border border-yellow-600 text-gray-950 font-black px-3 py-1.5 rounded tracking-widest text-lg shadow">
           1-327 IN
         </div>
         <div>
-          <h1 class="text-xl md:text-2xl font-black text-red-600 tracking-wider">1-327 INFANTRY REGIMENT "BULLDOG"</h1>
-          <p class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Battalion Tactical Evaluation & Training Matrix Portal</p>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-widest bg-gray-800 text-yellow-500 border border-yellow-600 rounded">101st ABN DIV (AASLT)</span>
+            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">1st BCT "Bastogne"</span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-black text-yellow-500 tracking-wider">BULLDOG EVALUATION PORTAL</h1>
         </div>
       </div>
-
-      <!-- Header Actions & Admin Controls -->
       <div class="flex items-center gap-3">
-        <button onclick="switchView('home')" id="btn-header-home" class="hidden bg-gray-800 hover:bg-gray-700 text-xs uppercase font-bold tracking-wider px-3.5 py-2 rounded border border-gray-700 transition">
+        <button onclick="switchView('home')" id="btn-back-hub" class="hidden bg-gray-800 hover:bg-gray-700 text-xs uppercase font-bold tracking-wider px-3 py-2 rounded border border-gray-700 transition">
           ← Event Hub
         </button>
-        <button onclick="toggleAdminMode()" id="btn-admin-toggle" class="bg-red-950/40 hover:bg-red-900/60 border border-red-800 text-red-400 hover:text-red-300 text-xs uppercase font-bold tracking-wider px-3.5 py-2 rounded transition flex items-center gap-1.5">
-          <span>🔒</span> <span id="admin-btn-text">Admin Settings</span>
+        <button onclick="toggleAdminPrompt()" id="btn-admin-auth" class="bg-gray-800 hover:bg-gray-700 border border-yellow-600 text-yellow-500 text-xs uppercase font-bold tracking-wider px-3 py-2 rounded transition">
+          Admin Settings
         </button>
-        <span id="admin-active-pill" class="hidden px-2.5 py-1 bg-green-950 border border-green-700 text-green-400 text-[10px] font-black uppercase rounded-full tracking-widest">
+        <span id="badge-admin-status" class="hidden px-2.5 py-1 bg-green-950 border border-green-800 text-green-400 text-[10px] font-black rounded uppercase tracking-wider">
           ADMIN UNLOCKED
         </span>
       </div>
     </div>
   </header>
 
-  <!-- Top Navigation (Active Event Sub-navigation) -->
-  <nav id="app-nav" class="bg-gray-900 border-b border-gray-800 shadow-md">
-    <div class="max-w-7xl mx-auto flex">
-      <button onclick="switchView('home')" id="nav-home" class="flex-1 py-3 text-center text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition active-nav">
-        🏠 Event Hub
-      </button>
-      <button onclick="switchView('grade')" id="nav-grade" class="flex-1 py-3 text-center text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition text-gray-400">
-        📝 1. Grade Unit
-      </button>
-      <button onclick="switchView('rankings')" id="nav-rankings" class="flex-1 py-3 text-center text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition text-gray-400">
-        🏆 2. Rankings & Leaderboard
-      </button>
+  <!-- Secondary Navigation (Active within an Event) -->
+  <nav id="event-subnav" class="hidden bg-gray-900/90 backdrop-blur border-b border-gray-800 sticky top-[73px] z-40">
+    <div class="max-w-7xl mx-auto flex justify-between items-center px-4">
+      <div class="flex flex-1">
+        <button onclick="switchEventTab('grade')" id="subtab-grade" class="py-3 px-6 text-xs md:text-sm font-bold uppercase tracking-wider active-nav transition">
+          📝 1. Grade Unit
+        </button>
+        <button onclick="switchEventTab('rankings')" id="subtab-rankings" class="py-3 px-6 text-xs md:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition">
+          🏆 2. Leaderboard & Stats
+        </button>
+      </div>
+      <div class="hidden sm:block text-right py-2">
+        <span class="text-[10px] text-gray-500 uppercase tracking-widest block">Active Event</span>
+        <span id="active-event-name-display" class="text-xs font-black text-yellow-500 uppercase">--</span>
+      </div>
     </div>
   </nav>
 
-  <!-- Main Container -->
+  <!-- Main View Container -->
   <main class="max-w-7xl mx-auto p-4 md:p-8 flex-1 w-full pb-28">
 
-    <!-- ================= VIEW 0: EVENT HUB ================= -->
+    <!-- ================= VIEW 1: EVENT HUB / HOMEPAGE ================= -->
     <section id="view-home" class="space-y-8">
-      <div class="text-center max-w-3xl mx-auto space-y-2 pt-4">
-        <h2 class="text-3xl font-black text-white uppercase tracking-wide">Battalion Evaluation Hub</h2>
-        <p class="text-sm text-gray-400">Select an existing tactical event to grade and view live leaderboards, or unlock Admin Mode to configure custom exercises, sections, and criteria.</p>
+      <div class="text-center max-w-2xl mx-auto space-y-2 pt-2">
+        <h2 class="text-3xl font-black text-white uppercase tracking-wide">Battalion Training Events</h2>
+        <p class="text-sm text-gray-400">Select an existing tactical exercise below to conduct evaluations and review rankings, or create a new custom event with custom grading sections.</p>
       </div>
-
-      <!-- Events Dynamic Grid -->
-      <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
-        <!-- Rendered dynamically -->
+      <!-- Event Grid -->
+      <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+        <!-- Rendered Dynamically -->
       </div>
-
-      <!-- Admin Add Event Button -->
-      <div id="admin-create-wrapper" class="hidden flex justify-center pt-6">
-        <button onclick="openNewEventModal()" class="bg-red-600 hover:bg-red-500 text-white font-black px-8 py-4 rounded-xl uppercase tracking-wider text-xs shadow-xl transition flex items-center gap-2">
-          <span>➕</span> Create New Custom Event
-        </button>
+      <!-- Create Custom Event Action Banner -->
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 text-center space-y-3 mt-8 shadow-lg">
+        <h3 class="text-lg font-bold text-white uppercase tracking-wider">Need to Grade a Different Event?</h3>
+        <p class="text-xs text-gray-400 max-w-xl mx-auto">Create and customize any event (e.g. Recon STX, Urban Assault, Mortar LFX, Land Nav) with custom sections, grading criteria, and scoring rubrics.</p>
+        <div>
+          <button onclick="openEventBuilder()" class="bg-yellow-500 hover:bg-yellow-400 text-gray-950 font-extrabold px-8 py-3 rounded uppercase tracking-wider text-xs shadow-lg transition">
+            + Create New Custom Event
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- ================= VIEW 1: GRADE UNIT ================= -->
+    <!-- ================= VIEW 2: GRADING SHEET ================= -->
     <section id="view-grade" class="hidden space-y-8">
-
-      <!-- Admin & Unit Information -->
-      <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 shadow-md">
+      
+      <!-- Administrative Header -->
+      <div class="bg-gray-900 p-6 rounded-lg border border-gray-800 shadow-md">
         <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-6 border-b border-gray-800 pb-3">
           <div>
-            <h2 id="eval-section-title" class="text-xl font-bold text-red-500 uppercase tracking-wide">Unit & Evaluator Information</h2>
-            <p id="eval-section-subtitle" class="text-xs text-gray-400">Select the element being evaluated and record leadership metadata.</p>
+            <h2 id="eval-section-title" class="text-xl font-bold text-yellow-500 uppercase tracking-wide">Unit & Evaluator Information</h2>
+            <p id="eval-section-desc" class="text-xs text-gray-400">Select the element being evaluated and record command metadata.</p>
           </div>
-          <span id="active-event-name-pill" class="text-xs text-red-400 bg-red-950 border border-red-800 px-3 py-1 rounded font-mono font-bold uppercase">
-            EVENT NAME
+          <span id="eval-scope-badge" class="px-3 py-1 bg-gray-800 border border-yellow-600 text-yellow-500 text-xs font-mono font-bold rounded uppercase">
+            ECHELON: PLATOON
           </span>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
-            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Select Graded Element *</label>
-            <select id="select-unit" onchange="loadUnitData()" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white font-bold focus:ring-2 focus:ring-red-600 outline-none">
-              <!-- Dynamically populated based on event scope -->
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Evaluated Unit Element *</label>
+            <select id="select-unit" onchange="loadUnitEvaluation()" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white font-bold focus:ring-2 focus:ring-yellow-500 outline-none">
+              <!-- Dynamically Populated -->
             </select>
           </div>
-
           <div>
             <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Evaluator (OC/T) Rank & Name</label>
-            <input type="text" id="evaluator-name" placeholder="e.g. SFC First Last" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-red-600 outline-none">
+            <input type="text" id="evaluator-name" placeholder="e.g. SFC Firstname Lastname" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none">
           </div>
-
           <div>
             <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Evaluation Date</label>
-            <input type="date" id="eval-date" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-red-600 outline-none">
+            <input type="date" id="eval-date" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none">
           </div>
-
-          <div id="wrapper-lead-1">
-            <label id="label-lead-1" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Primary Leader</label>
-            <input type="text" id="lead-1-name" placeholder="e.g. 1LT Doe" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-red-600 outline-none">
-          </div>
-
-          <div id="wrapper-lead-2">
-            <label id="label-lead-2" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Secondary Leader</label>
-            <input type="text" id="lead-2-name" placeholder="e.g. SFC Smith" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-red-600 outline-none">
-          </div>
-
-          <div id="wrapper-lead-3" class="hidden">
-            <label id="label-lead-3" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Tertiary Leader</label>
-            <input type="text" id="lead-3-name" placeholder="e.g. SGT Miller" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-red-600 outline-none">
-          </div>
-
           <div>
-            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">OPORD Brief Duration (Min)</label>
-            <input type="number" id="brief-duration" placeholder="e.g. 45" min="0" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-red-600 outline-none">
+            <label id="label-leader-1" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Primary Leader</label>
+            <input type="text" id="leader-1-name" placeholder="e.g. 1LT Doe / SSG Smith" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none">
+          </div>
+          <div>
+            <label id="label-leader-2" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Secondary Leader</label>
+            <input type="text" id="leader-2-name" placeholder="e.g. SFC Johnson / SGT Davis" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none">
+          </div>
+          <div id="container-leader-3" class="hidden">
+            <label id="label-leader-3" class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Bravo Team Leader (TL-B)</label>
+            <input type="text" id="leader-3-name" placeholder="e.g. SGT Miller" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Brief or Lane Duration (Minutes)</label>
+            <input type="number" id="brief-duration" placeholder="e.g. 45" min="0" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none">
           </div>
         </div>
       </div>
 
-      <!-- DYNAMIC GRADING SECTIONS CONTAINER -->
+      <!-- DYNAMIC SECTIONS CONTAINER -->
       <div id="dynamic-sections-container" class="space-y-8">
-        <!-- Rendered based on event configuration -->
+        <!-- Rendered based on the active event configuration -->
       </div>
 
-      <!-- Action Footer -->
-      <div class="flex flex-col sm:flex-row gap-4 justify-end pt-4">
-        <button onclick="clearUnitForm()" class="bg-gray-800 hover:bg-gray-700 text-gray-200 font-bold px-6 py-4 rounded transition text-sm uppercase tracking-wider">
-          Clear Sheet
-        </button>
-        <button onclick="saveEvaluation()" class="bg-red-600 hover:bg-red-500 text-white font-black px-10 py-4 rounded shadow-lg transition text-sm uppercase tracking-wider">
-          SAVE EVALUATION
-        </button>
+      <!-- AAR SECTION -->
+      <div class="bg-gray-900 p-6 rounded-lg border border-gray-800 shadow-md space-y-4 print:border-gray-400 print:text-black">
+        <h3 class="text-xl font-bold text-yellow-500 uppercase tracking-wide border-b border-gray-800 pb-2 print:border-gray-400">After Action Review (AAR)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Key Sustains (Strengths)</label>
+            <textarea id="aar-sustains" rows="4" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Key Improves (Weaknesses)</label>
+            <textarea id="aar-improves" rows="4" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none"></textarea>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Evaluator Notes / Overall Comments</label>
+          <textarea id="aar-notes" rows="3" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Evaluation Action Footer (Hidden on Print) -->
+      <div class="flex flex-col sm:flex-row gap-4 justify-between items-center bg-gray-900 p-6 rounded-lg border border-gray-800 no-print">
+        <div class="text-center sm:text-left">
+          <span class="text-xs text-gray-400 uppercase tracking-wider block">Real-Time Calculated Score</span>
+          <span id="calculated-live-score" class="text-3xl font-black text-yellow-500">--%</span>
+        </div>
+        <div class="flex flex-wrap gap-4 justify-center">
+          <button onclick="window.print()" class="bg-gray-700 hover:bg-gray-600 text-white font-bold px-6 py-3.5 rounded text-xs uppercase tracking-wider transition">
+            Print / PDF Summary
+          </button>
+          <button onclick="clearCurrentForm()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold px-6 py-3.5 rounded text-xs uppercase tracking-wider transition">
+            Clear Form
+          </button>
+          <button onclick="saveCurrentEvaluation()" class="bg-yellow-500 hover:bg-yellow-400 text-gray-950 font-black px-10 py-3.5 rounded text-xs uppercase tracking-wider shadow-lg transition">
+            Save Evaluation
+          </button>
+        </div>
       </div>
 
     </section>
 
-    <!-- ================= VIEW 2: RANKINGS ================= -->
+    <!-- ================= VIEW 3: RANKINGS & STATS ================= -->
     <section id="view-rankings" class="hidden space-y-8">
-
-      <!-- Roll-Up Stats -->
+      
+      <!-- Company Stats Summary -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 text-center shadow">
-          <span class="text-xs text-gray-400 font-bold uppercase tracking-widest block mb-1">Top Performing Unit</span>
-          <p id="top-unit" class="text-2xl font-black text-red-500">--</p>
+        <div class="bg-gray-900 p-6 rounded-lg border border-gray-800 text-center shadow">
+          <span class="text-xs text-gray-400 font-bold uppercase tracking-widest block mb-1">Top Element</span>
+          <p id="stat-top-unit" class="text-xl font-black text-yellow-500 truncate">--</p>
         </div>
-        <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 text-center shadow">
+        <div class="bg-gray-900 p-6 rounded-lg border border-gray-800 text-center shadow">
           <span class="text-xs text-gray-400 font-bold uppercase tracking-widest block mb-1">ABU Co. Average</span>
-          <p id="avg-abu" class="text-2xl font-black text-white">--</p>
+          <p id="stat-avg-abu" class="text-2xl font-black text-white">--</p>
         </div>
-        <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 text-center shadow">
+        <div class="bg-gray-900 p-6 rounded-lg border border-gray-800 text-center shadow">
           <span class="text-xs text-gray-400 font-bold uppercase tracking-widest block mb-1">Bushmaster Average</span>
-          <p id="avg-bush" class="text-2xl font-black text-white">--</p>
+          <p id="stat-avg-bush" class="text-2xl font-black text-white">--</p>
         </div>
-        <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 text-center shadow">
+        <div class="bg-gray-900 p-6 rounded-lg border border-gray-800 text-center shadow">
           <span class="text-xs text-gray-400 font-bold uppercase tracking-widest block mb-1">Coldsteel Average</span>
-          <p id="avg-cold" class="text-2xl font-black text-white">--</p>
+          <p id="stat-avg-cold" class="text-2xl font-black text-white">--</p>
         </div>
       </div>
 
       <!-- Leaderboard Table -->
-      <div class="bg-gray-900 rounded-xl border border-gray-800 overflow-hidden shadow">
-        <div class="p-6 border-b border-gray-800 flex flex-col md:flex-row justify-between md:items-center gap-2">
+      <div class="bg-gray-900 rounded-lg border border-gray-800 overflow-hidden shadow">
+        <div class="p-6 border-b border-gray-800 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
           <div>
-            <h2 id="leaderboard-title" class="text-xl font-bold text-red-500 uppercase tracking-wide">Event Leaderboard</h2>
-            <p id="leaderboard-subtitle" class="text-xs text-gray-400">Total weighted performance across all customized event modules.</p>
+            <h2 id="leaderboard-heading" class="text-xl font-bold text-yellow-500 uppercase tracking-wide">Battalion Leaderboard</h2>
+            <p id="leaderboard-subheading" class="text-xs text-gray-400">Element scores sorted by overall weighted percentage.</p>
           </div>
-          <span id="leaderboard-count" class="text-xs font-mono text-gray-500 uppercase">Elements Graded</span>
+          <span id="leaderboard-total-count" class="text-xs font-mono text-gray-500 uppercase font-bold">-- Elements</span>
         </div>
-
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-collapse text-sm">
             <thead>
-              <tr class="bg-gray-950 text-gray-400 text-xs uppercase font-bold tracking-wider border-b border-gray-800">
+              <tr id="leaderboard-thead-row" class="bg-gray-950 text-gray-400 text-xs uppercase font-bold tracking-wider border-b border-gray-800">
                 <th class="p-4">Rank</th>
                 <th class="p-4">Unit Element</th>
                 <th class="p-4">Leadership</th>
@@ -207,203 +237,132 @@
                 <th class="p-4 text-center">Action</th>
               </tr>
             </thead>
-            <tbody id="rankings-tbody" class="divide-y divide-gray-800 text-sm">
-              <!-- Populated dynamically -->
+            <tbody id="rankings-table-body" class="divide-y divide-gray-800">
+              <!-- Dynamically Populated -->
             </tbody>
           </table>
         </div>
       </div>
-
     </section>
 
+    <!-- ================= VIEW 4: ADMIN / CUSTOM EVENT BUILDER ================= -->
+    <section id="view-admin" class="hidden space-y-8">
+      
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 shadow-md">
+        <div class="flex justify-between items-center border-b border-gray-800 pb-4 mb-6">
+          <div>
+            <h2 id="builder-title" class="text-2xl font-black text-yellow-500 uppercase tracking-wide">Dynamic Event Builder</h2>
+            <p class="text-xs text-gray-400">Configure event metadata, scope echelon, and create custom grading sections with flexible criteria.</p>
+          </div>
+          <button onclick="switchView('home')" class="text-xs font-bold text-gray-400 hover:text-white uppercase tracking-wider">
+            ✕ Close
+          </button>
+        </div>
+
+        <!-- Event Configuration Form -->
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Event Title *</label>
+              <input type="text" id="builder-name" placeholder="e.g. Reconnaissance STX Lane" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Echelon Scope *</label>
+              <select id="builder-scope" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none">
+                <option value="platoon">Platoon Level (9 Battalion Rifle Platoons)</option>
+                <option value="squad">Squad Level (36 Squads including Weapons Squads)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Doctrinal Reference</label>
+              <input type="text" id="builder-ref" placeholder="e.g. ATP 3-21.8 / TC 3-20.40" class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Event Description</label>
+            <textarea id="builder-desc" rows="2" placeholder="Briefly describe the purpose, tasks, and standards of the exercise..." class="w-full bg-gray-950 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none"></textarea>
+          </div>
+
+          <!-- Dynamic Sections List -->
+          <div class="space-y-4 pt-4 border-t border-gray-800">
+            <div class="flex justify-between items-center">
+              <div>
+                <h3 class="text-base font-bold text-white uppercase tracking-wider">Grading Sections</h3>
+                <p class="text-xs text-gray-400">Add grading phases. Section weight percentages should ideally total 100%.</p>
+              </div>
+              <button onclick="addBuilderSection()" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white font-bold px-4 py-2 rounded text-xs uppercase tracking-wider transition">
+                + Add Section
+              </button>
+            </div>
+            <div id="builder-sections-container" class="space-y-4">
+              <!-- Dynamically Added Sections -->
+            </div>
+          </div>
+
+          <!-- Save / Cancel -->
+          <div class="flex justify-end gap-4 pt-6 border-t border-gray-800">
+            <button onclick="switchView('home')" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold px-6 py-3 rounded text-xs uppercase tracking-wider transition">
+              Cancel
+            </button>
+            <button onclick="saveCustomEventDefinition()" class="bg-yellow-500 hover:bg-yellow-400 text-gray-950 font-black px-10 py-3 rounded text-xs uppercase tracking-wider shadow-lg transition">
+              Save Event & Rubrics
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- ================= DENNIS NEDRY "MAGIC WORD" MODAL ================= -->
-  <div id="dennis-modal" class="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 hidden">
-    <div class="bg-gray-900 border-4 border-red-600 rounded-2xl max-w-lg w-full p-6 text-center shadow-2xl relative nedry-shake">
-      
-      <!-- Top Alert Banner -->
-      <div class="flex items-center justify-center gap-2 text-red-500 font-mono font-black text-xl mb-3 tracking-widest">
-        <span>⚠️</span>
-        <span>SECURITY VIOLATION</span>
-        <span>⚠️</span>
-      </div>
-
-      <h3 class="text-2xl md:text-3xl font-black text-white uppercase tracking-wider mb-2 font-mono">
-        YOU DIDN'T SAY THE MAGIC WORD!
-      </h3>
-      
-      <!-- Dennis Nedry Gif Display -->
-      <div class="my-4 rounded-xl overflow-hidden border-2 border-red-800 bg-black shadow-inner flex justify-center">
-        <img 
-          src="https://media.giphy.com/media/5ftsmLIqktHQA/giphy.gif" 
-          alt="Dennis Nedry Ah Ah Ah You Didn't Say The Magic Word" 
-          class="w-full h-auto max-h-72 object-contain"
-        >
-      </div>
-
-      <p class="text-sm font-mono text-yellow-400 font-bold mb-6 tracking-wide">
-        "Ah, ah, ah! You didn't say the magic word! Please! Please! Please!"
-      </p>
-
-      <button onclick="closeDennisModal()" class="w-full bg-red-600 hover:bg-red-500 text-white font-black py-3 rounded-xl uppercase tracking-widest transition shadow-lg text-xs font-mono">
-        Dismiss & Return to Safety
-      </button>
-    </div>
-  </div>
-
-  <!-- Sticky Footer -->
-  <footer class="bg-gray-950 border-t border-gray-800 py-4 text-center text-xs text-gray-500 fixed bottom-0 left-0 right-0 z-40">
-    1-327 IN "Bulldog" Tactical Evaluation System &bull; 101st Airborne Division (Air Assault)
+  <!-- Sticky Tactical Footer -->
+  <footer class="bg-gray-950 border-t border-gray-900 py-3 text-center text-xs text-gray-600 fixed bottom-0 left-0 right-0 z-30 no-print">
+    1-327 IN "Bulldog" &bull; 101st Airborne Division (Air Assault) &bull; TOC Evaluation Architecture
   </footer>
 
   <!-- Application Logic -->
   <script>
     // Security Passwords for Admin Mode
-    const ADMIN_PASSWORDS = ["BULLDOG1327", "bulldog123", "bastogne", "1-327"];
+    const ADMIN_PASSWORDS = ["BULLDOG1327", "bulldog123", "bastogne"];
     let isAdminUnlocked = false;
 
-    // Default Events Template
-    const DEFAULT_EVENTS = {
-      "plt-lfx": {
-        id: "plt-lfx",
-        name: "Platoon Live-Fire Exercise (PLT LFX)",
-        echelon: "Platoon",
-        desc: "Full mission profile live-fire including TLPs, day maneuver & breach, and night NVG assault.",
-        sections: [
-          {
-            id: "sec-tlp",
-            title: "Troop Leading Procedures (TLPs)",
-            weight: 20,
-            type: "gong",
-            items: [
-              "WARNORD issued promptly",
-              "Backwards planning timeline established",
-              "Movement, recon, and coordinations initiated",
-              "Terrain briefed using OAKOC",
-              "Weather effects analyzed",
-              "Enemy composition & disposition briefed",
-              "Friendly forces and adjacent units briefed",
-              "Mission statement stated twice verbatim",
-              "Commander's intent fully understood",
-              "Scheme of maneuver articulated",
-              "Actions on objective detailed in full",
-              "Contingency plans & GOTWA briefed",
-              "Squad tasks and purposes assigned",
-              "Sustainment & CASEVAC detailed",
-              "Command & signal briefed",
-              "Confirmation briefs completed with squad leaders"
-            ]
-          },
-          {
-            id: "sec-day",
-            title: "Day Iteration Maneuver & Breach",
-            weight: 40,
-            type: "rubric",
-            items: [
-              "Movement technique appropriate to LD",
-              "Use of covered and concealed approaches",
-              "Find and suppress enemy positions",
-              "SBF displacement and fire discipline",
-              "Shift and lift fire signals executed cleanly",
-              "Breach SOSA execution",
-              "Enter and clear bunkers according to drill",
-              "Consolidation & reorganization at LOA",
-              "Timely ACE reports and CASEVAC rehearsal"
-            ]
-          },
-          {
-            id: "sec-night",
-            title: "Night Iteration (NVG / IR Discipline)",
-            weight: 40,
-            type: "rubric",
-            items: [
-              "IR laser & illumination discipline maintained",
-              "Night movement rate and spacing control",
-              "Night bunker clearance & marksmanship",
-              "Shift/lift marking signals verified",
-              "EPW collection & casualty evacuation under NVGs"
-            ]
-          }
-        ]
-      },
-      "sqd-lfx": {
-        id: "sqd-lfx",
-        name: "Squad Live-Fire Exercise (SQD LFX)",
-        echelon: "Squad",
-        desc: "Squad fire and movement, bunker defeat, and consolidation for 27 rifle squads and 9 weapons squads.",
-        sections: [
-          {
-            id: "sec-sqd-tlp",
-            title: "Squad Orders & TLPs",
-            weight: 20,
-            type: "gong",
-            items: [
-              "Warnord promptly disseminated to fire teams",
-              "Terrain and route briefed to team leaders",
-              "PCC/PCI completed prior to LD",
-              "Fire distribution and sector assignments briefed",
-              "Rehearsals conducted with team leaders"
-            ]
-          },
-          {
-            id: "sec-sqd-day",
-            title: "Day Tactical Movement & Bunker Defeat",
-            weight: 40,
-            type: "rubric",
-            items: [
-              "Team bounding and 3-5 second rushes",
-              "Suppressive fire volume and communication",
-              "Assault team approach and grenade placement",
-              "Bunker breach and clear technique",
-              "Consolidation and sectors established at LOA"
-            ]
-          },
-          {
-            id: "sec-sqd-night",
-            title: "Night Iteration",
-            weight: 40,
-            type: "rubric",
-            items: [
-              "Night infiltration and light discipline",
-              "IR pointer target handoffs",
-              "Bunker clearance under NVGs",
-              "Night consolidation and reporting"
-            ]
-          }
-        ]
-      }
+    // Active State
+    let currentEventId = 'plt-lfx';
+    let currentView = 'home';
+    let currentSubTab = 'grade';
+    let builderEditEventId = null;
+
+    // Roster Definition: 9 Battalion Platoons
+    const platoonRoster = {
+      "ABU-1": { id: "ABU-1", name: "1st Platoon, ABU Co.", company: "ABU" },
+      "ABU-2": { id: "ABU-2", name: "2nd Platoon, ABU Co.", company: "ABU" },
+      "ABU-3": { id: "ABU-3", name: "3rd Platoon, ABU Co.", company: "ABU" },
+      "BUSH-1": { id: "BUSH-1", name: "1st Platoon, Bushmaster Co.", company: "Bushmaster" },
+      "BUSH-2": { id: "BUSH-2", name: "2nd Platoon, Bushmaster Co.", company: "Bushmaster" },
+      "BUSH-3": { id: "BUSH-3", name: "3rd Platoon, Bushmaster Co.", company: "Bushmaster" },
+      "COLD-1": { id: "COLD-1", name: "1st Platoon, Coldsteel Co.", company: "Coldsteel" },
+      "COLD-2": { id: "COLD-2", name: "2nd Platoon, Coldsteel Co.", company: "Coldsteel" },
+      "COLD-3": { id: "COLD-3", name: "3rd Platoon, Coldsteel Co.", company: "Coldsteel" }
     };
 
-    // Battalion Rosters
-    const PLATOONS = [
-      { id: "ABU-1", name: "1st Platoon, ABU Co.", company: "ABU" },
-      { id: "ABU-2", name: "2nd Platoon, ABU Co.", company: "ABU" },
-      { id: "ABU-3", name: "3rd Platoon, ABU Co.", company: "ABU" },
-      { id: "BUSH-1", name: "1st Platoon, Bushmaster Co.", company: "Bushmaster" },
-      { id: "BUSH-2", name: "2nd Platoon, Bushmaster Co.", company: "Bushmaster" },
-      { id: "BUSH-3", name: "3rd Platoon, Bushmaster Co.", company: "Bushmaster" },
-      { id: "COLD-1", name: "1st Platoon, Coldsteel Co.", company: "Coldsteel" },
-      { id: "COLD-2", name: "2nd Platoon, Coldsteel Co.", company: "Coldsteel" },
-      { id: "COLD-3", name: "3rd Platoon, Coldsteel Co.", company: "Coldsteel" }
-    ];
-
-    const SQUADS = [];
-    ["ABU", "Bushmaster", "Coldsteel"].forEach(co => {
-      const coCode = co.substring(0, 4).toUpperCase();
+    // Roster Definition: 36 Squads (3 Rifle + 1 Weapons Squad per Platoon)
+    const squadRoster = {};
+    const companies = ["ABU", "Bushmaster", "Coldsteel"];
+    companies.forEach(co => {
+      const coKey = co === "Bushmaster" ? "BUSH" : (co === "Coldsteel" ? "COLD" : "ABU");
       for (let p = 1; p <= 3; p++) {
         for (let s = 1; s <= 3; s++) {
-          SQUADS.push({
-            id: `${coCode}-P${p}-S${s}`,
-            name: `${co} Co: ${p}${getOrdinal(p)} Plt, ${s}${getOrdinal(s)} Sqd`,
+          const id = `${coKey}-P${p}-S${s}`;
+          squadRoster[id] = {
+            id,
+            name: `${co} - ${p}${getOrdinal(p)} Plt, ${s}${getOrdinal(s)} Rifle Sqd`,
             company: co
-          });
+          };
         }
-        SQUADS.push({
-          id: `${coCode}-P${p}-WPNS`,
-          name: `${co} Co: ${p}${getOrdinal(p)} Plt, Weapons Sqd`,
+        const wId = `${coKey}-P${p}-WPNS`;
+        squadRoster[wId] = {
+          id: wId,
+          name: `${co} - ${p}${getOrdinal(p)} Plt, Weapons Sqd`,
           company: co
-        });
+        };
       }
     });
 
@@ -414,94 +373,271 @@
       return "th";
     }
 
-    // App State
-    let events = {};
-    let activeEventId = "plt-lfx";
-    let activeEvaluations = {};
-    let activeScores = {};
+    // Default Events Template Library
+    const defaultEventsMaster = {
+      "plt-lfx": {
+        id: "plt-lfx",
+        name: "Platoon Live-Fire (PLT LFX)",
+        desc: "Full Mission Profile evaluation covering TLPs, Day Dry/Live Run, and Night NVG Run for all 9 rifle platoons.",
+        ref: "TC 3-21.8 / TC 3-20.40",
+        scope: "platoon",
+        sections: [
+          {
+            id: "tlp",
+            title: "Troop Leading Procedures & OPORD",
+            desc: "Planning timeline, reconnaissance, and orders production.",
+            weight: 20,
+            type: "gong",
+            items: [
+              "WARNORD issued promptly",
+              "Backwards planning timeline briefed",
+              "Movement and recon and coordinations initiated",
+              "Terrain briefed using OAKOC",
+              "Weather effects analyzed and briefed",
+              "Enemy composition & disposition briefed",
+              "Friendly forces and adjacent units briefed",
+              "Mission statement stated twice",
+              "Commander's intent briefed",
+              "Scheme of maneuver briefed in detail",
+              "Actions on OBJ briefed step-by-step",
+              "Contingency plans & battle drills briefed",
+              "Squad tasks and purposes assigned",
+              "Sustainment and CASEVAC plan briefed",
+              "Command and signal briefed",
+              "Confirmation briefs completed with squad leaders"
+            ]
+          },
+          {
+            id: "day_run",
+            title: "Day Iteration Execution",
+            desc: "Tactical movement, SBF suppression, breach SOSA, and bunker clearance.",
+            weight: 40,
+            type: "rubric",
+            numericMetric: { label: "Target Hits (Max 30)", max: 30 },
+            gates: [
+              "Appropriate Movement Techniques Used to LD",
+              "Effective Use of Avenues of Approach (AoAs)",
+              "Proper Cover & Concealment Maintained"
+            ],
+            items: [
+              { cat: "Conduct an Attack", label: "Find the enemy" },
+              { cat: "Conduct an Attack", label: "Fix the enemy" },
+              { cat: "Knock Out a Bunker", label: "Movement to assault and SBF positions" },
+              { cat: "Knock Out a Bunker", label: "Suppress the enemy" },
+              { cat: "Knock Out a Bunker", label: "Key leaders positioned correctly" },
+              { cat: "Knock Out a Bunker", label: "Support by Fire (SBF) execution" },
+              { cat: "Knock Out a Bunker", label: "Shift and lift fires on signal" },
+              { cat: "Knock Out a Bunker", label: "Enter bunker and clear" },
+              { cat: "Knock Out a Bunker", label: "Inspect, mark, and signal" },
+              { cat: "Actions at LOA", label: "Follow through to Limit of Advance" },
+              { cat: "Actions at LOA", label: "Consolidation execution" },
+              { cat: "Actions at LOA", label: "Reorganization and cross-loading" },
+              { cat: "Actions at LOA", label: "ACE & SITREP reports to higher" }
+            ]
+          },
+          {
+            id: "night_run",
+            title: "Night Iteration Execution",
+            desc: "Night vision operations, IR pointer discipline, and low-light objective breach.",
+            weight: 40,
+            type: "rubric",
+            numericMetric: { label: "Target Hits (Max 30)", max: 30 },
+            gates: [
+              "Appropriate Movement Techniques Used to LD",
+              "Effective Use of Avenues of Approach (AoAs)",
+              "Proper Cover & Concealment Maintained"
+            ],
+            items: [
+              { cat: "Conduct an Attack", label: "Find the enemy" },
+              { cat: "Conduct an Attack", label: "Fix the enemy" },
+              { cat: "Knock Out a Bunker", label: "Movement to assault and SBF positions" },
+              { cat: "Knock Out a Bunker", label: "Suppress the enemy" },
+              { cat: "Knock Out a Bunker", label: "Key leaders positioned correctly" },
+              { cat: "Knock Out a Bunker", label: "Support by Fire (SBF) execution" },
+              { cat: "Knock Out a Bunker", label: "Shift and lift fires on signal" },
+              { cat: "Knock Out a Bunker", label: "Enter bunker and clear" },
+              { cat: "Knock Out a Bunker", label: "Inspect, mark, and signal" },
+              { cat: "Actions at LOA", label: "Follow through to Limit of Advance" },
+              { cat: "Actions at LOA", label: "Consolidation execution" },
+              { cat: "Actions at LOA", label: "Reorganization and cross-loading" },
+              { cat: "Actions at LOA", label: "ACE & SITREP reports to higher" }
+            ]
+          }
+        ]
+      },
+      "sqd-lfx": {
+        id: "sqd-lfx",
+        name: "Squad Live-Fire (SQD LFX)",
+        desc: "Squad-level fire & maneuver, bunker defeat, and breach SOSA covering all 36 rifle and weapons squads.",
+        ref: "TC 3-21.8 / TC 3-22.10",
+        scope: "squad",
+        sections: [
+          {
+            id: "sqd_tlp",
+            title: "Troop Leading Procedures & Squad OPORD",
+            desc: "Squad-level planning timeline and orders delivery.",
+            weight: 20,
+            type: "gong",
+            items: [
+              "WARNORD issued promptly to teams",
+              "1/3 - 2/3 timeline backwards planning",
+              "Pre-Combat Checks (PCC) and Inspections (PCI)",
+              "Terrain and route briefed using OAKOC",
+              "Weather effects analyzed for execution",
+              "Squad tasks and purposes clearly designated",
+              "CASEVAC and ammo cross-load procedures briefed",
+              "Confirmation briefs with Team Leaders"
+            ]
+          },
+          {
+            id: "sqd_day",
+            title: "Squad Day Run Execution",
+            desc: "Squad movement techniques, team coordination, and bunker breach.",
+            weight: 40,
+            type: "rubric",
+            numericMetric: { label: "Target Hits (Max 20)", max: 20 },
+            gates: [
+              "Bounding Overwatch / Movement to Contact Executed",
+              "Fire Discipline & Muzzle Safety Maintained",
+              "Use of Cover and Concealment on Approach"
+            ],
+            items: [
+              { cat: "Actions on Contact", label: "Team immediately returns fire and takes cover" },
+              { cat: "Actions on Contact", label: "Squad Leader establishes Support by Fire (SBF)" },
+              { cat: "Bunker Defeat", label: "Assault team maneuvers on covered approach" },
+              { cat: "Bunker Defeat", label: "Lift and shift signals clearly transmitted" },
+              { cat: "Bunker Defeat", label: "Frag thrown and bunker entry cleared" },
+              { cat: "Consolidation", label: "Establish 360-degree security at LOA" },
+              { cat: "Consolidation", label: "ACE reports collected from Team Leaders" }
+            ]
+          },
+          {
+            id: "sqd_night",
+            title: "Squad Night Run Execution",
+            desc: "Night vision maneuvers, IR laser coordination, and breach execution.",
+            weight: 40,
+            type: "rubric",
+            numericMetric: { label: "Target Hits (Max 20)", max: 20 },
+            gates: [
+              "Bounding Overwatch / Movement to Contact Executed",
+              "IR Laser Discipline & Safety Fan Maintained",
+              "Use of Cover and Concealment on Approach"
+            ],
+            items: [
+              { cat: "Actions on Contact", label: "Team immediately returns fire and takes cover" },
+              { cat: "Actions on Contact", label: "Squad Leader establishes Support by Fire (SBF)" },
+              { cat: "Bunker Defeat", label: "Assault team maneuvers on covered approach" },
+              { cat: "Bunker Defeat", label: "Lift and shift signals clearly transmitted" },
+              { cat: "Bunker Defeat", label: "Frag thrown and bunker entry cleared" },
+              { cat: "Consolidation", label: "Establish 360-degree security at LOA" },
+              { cat: "Consolidation", label: "ACE reports collected from Team Leaders" }
+            ]
+          }
+        ]
+      }
+    };
 
-    // Initialization
+    // State Variables
+    let eventsConfig = {};
+    let activeEvals = {};
+    let formState = {
+      gong: {},
+      rubrics: {},
+      numerics: {},
+      gates: {}
+    };
+
+    // INITIALIZATION ON PAGE LOAD
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('eval-date').value = new Date().toISOString().split('T')[0];
-
+      
       // Load Events
-      const storedEvents = localStorage.getItem('bulldog_custom_events');
-      events = storedEvents ? JSON.parse(storedEvents) : DEFAULT_EVENTS;
+      const savedEvents = localStorage.getItem('bulldog_events_catalog');
+      if (savedEvents) {
+        eventsConfig = JSON.parse(savedEvents);
+      } else {
+        eventsConfig = defaultEventsMaster;
+        localStorage.setItem('bulldog_events_catalog', JSON.stringify(eventsConfig));
+      }
 
-      renderEventsHub();
-      selectEvent('plt-lfx');
+      renderEventsGrid();
       switchView('home');
     });
 
-    // ================= SECURITY & JURASSIC PARK EASTER EGG =================
-    function toggleAdminMode() {
-      if (isAdminUnlocked) {
-        isAdminUnlocked = false;
-        document.getElementById('admin-btn-text').innerText = "Admin Settings";
-        document.getElementById('admin-active-pill').classList.add('hidden');
-        document.getElementById('admin-create-wrapper').classList.add('hidden');
-        renderEventsHub();
-        return;
-      }
+    // VIEW ROUTING
+    function switchView(viewId) {
+      currentView = viewId;
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-grade').classList.add('hidden');
+      document.getElementById('view-rankings').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('event-subnav').classList.add('hidden');
+      document.getElementById('btn-back-hub').classList.add('hidden');
 
-      const input = prompt("ENTER BATTALION ADMIN SECURITY KEY:");
-      if (input === null) return; // User canceled
-
-      const cleanInput = input.trim();
-      if (ADMIN_PASSWORDS.includes(cleanInput)) {
-        isAdminUnlocked = true;
-        document.getElementById('admin-btn-text').innerText = "Lock Admin";
-        document.getElementById('admin-active-pill').classList.remove('hidden');
-        document.getElementById('admin-create-wrapper').classList.remove('hidden');
-        renderEventsHub();
-        alert("ADMIN ACCESS AUTHORIZED: You can now configure events and grading matrices.");
-      } else {
-        // Trigger Dennis Nedry Easter Egg Modal!
-        showDennisModal();
+      if (viewId === 'home') {
+        document.getElementById('view-home').classList.remove('hidden');
+        renderEventsGrid();
+      } else if (viewId === 'grade' || viewId === 'rankings') {
+        document.getElementById('event-subnav').classList.remove('hidden');
+        document.getElementById('btn-back-hub').classList.remove('hidden');
+        switchEventTab(viewId);
+      } else if (viewId === 'admin') {
+        document.getElementById('view-admin').classList.remove('hidden');
+        document.getElementById('btn-back-hub').classList.remove('hidden');
       }
     }
 
-    function showDennisModal() {
-      const modal = document.getElementById('dennis-modal');
-      modal.classList.remove('hidden');
-      // Audio or sound can be added here if desired
+    function switchEventTab(tabId) {
+      currentSubTab = tabId;
+      document.getElementById('view-grade').classList.add('hidden');
+      document.getElementById('view-rankings').classList.add('hidden');
+      
+      document.getElementById('subtab-grade').className = "py-3 px-6 text-xs md:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition";
+      document.getElementById('subtab-rankings').className = "py-3 px-6 text-xs md:text-sm font-bold uppercase tracking-wider text-gray-400 hover:text-white transition";
+
+      if (tabId === 'grade') {
+        document.getElementById('view-grade').classList.remove('hidden');
+        document.getElementById('subtab-grade').className = "py-3 px-6 text-xs md:text-sm font-bold uppercase tracking-wider active-nav transition";
+      } else if (tabId === 'rankings') {
+        document.getElementById('view-rankings').classList.remove('hidden');
+        document.getElementById('subtab-rankings').className = "py-3 px-6 text-xs md:text-sm font-bold uppercase tracking-wider active-nav transition";
+        renderRankingsView();
+      }
     }
 
-    function closeDennisModal() {
-      const modal = document.getElementById('dennis-modal');
-      modal.classList.add('hidden');
-    }
+    // EVENT HUB RENDERING
+    function renderEventsGrid() {
+      const container = document.getElementById('events-grid');
+      container.innerHTML = '';
+      
+      Object.values(eventsConfig).forEach(evt => {
+        const isPlatoon = evt.scope === 'platoon';
+        const scopeBadge = isPlatoon ? 'Echelon: Platoon' : 'Echelon: Squad';
+        const unitCount = isPlatoon ? '9 Platoons' : '36 Squads';
+        let sectionsSummary = evt.sections.map(s => `${s.title} (${s.weight}%)`).join(' &bull; ');
 
-    // ================= EVENTS HUB =================
-    function renderEventsHub() {
-      const grid = document.getElementById('events-grid');
-      grid.innerHTML = '';
-
-      Object.values(events).forEach(ev => {
-        const isPlt = ev.echelon === 'Platoon';
-        const elementCount = isPlt ? "9 Graded Platoons" : "36 Graded Squads";
-
-        grid.innerHTML += `
-          <div class="bg-gray-900 border-2 border-red-950 hover:border-red-600 rounded-xl p-6 transition flex flex-col justify-between shadow-xl">
+        container.innerHTML += `
+          <div class="bg-gray-900 border-2 border-gray-800 hover:border-yellow-500 rounded-xl p-6 transition flex flex-col justify-between shadow-xl">
             <div class="space-y-4">
               <div class="flex justify-between items-start">
-                <span class="px-2.5 py-1 text-xs font-mono font-bold uppercase rounded bg-red-950 text-red-400 border border-red-800">
-                  ECHELON: ${ev.echelon}
-                </span>
-                <span class="text-xs text-green-400 font-bold flex items-center gap-1">● Active</span>
+                <span class="px-2.5 py-1 text-[10px] font-mono font-bold uppercase rounded bg-gray-800 text-yellow-500 border border-yellow-700">${scopeBadge}</span>
+                <span class="text-xs text-green-400 font-bold flex items-center gap-1">● Ready</span>
               </div>
-              <h3 class="text-xl font-black text-white uppercase tracking-wide">${ev.name}</h3>
-              <p class="text-xs text-gray-400 leading-relaxed">${ev.desc}</p>
+              <h3 class="text-xl font-black text-white uppercase tracking-wide">${evt.name}</h3>
+              <p class="text-xs text-gray-400 leading-relaxed">${evt.desc}</p>
               
-              <div class="bg-gray-950 p-3 rounded border border-gray-800 space-y-1 text-xs text-gray-400 font-mono">
-                <div class="flex justify-between"><span>Sections:</span> <span class="text-gray-300">${ev.sections.length} Modules</span></div>
-                <div class="flex justify-between"><span>Elements:</span> <span class="text-gray-300">${elementCount}</span></div>
+              <div class="bg-gray-950 p-3 rounded border border-gray-800 space-y-1.5 text-xs text-gray-400 font-mono">
+                <div class="flex justify-between"><span>Reference:</span> <span class="text-gray-300">${evt.ref || 'TC / Doctrinal T&EO'}</span></div>
+                <div class="flex justify-between"><span>Elements:</span> <span class="text-gray-300">${unitCount}</span></div>
+                <div class="flex justify-between"><span>Sections:</span> <span class="text-gray-300 font-sans text-[11px] truncate max-w-[180px]">${sectionsSummary}</span></div>
               </div>
             </div>
-
-            <div class="pt-6">
-              <button onclick="selectEvent('${ev.id}')" class="w-full bg-red-600 hover:bg-red-500 text-white font-black py-3 rounded-lg uppercase tracking-wider text-xs shadow-lg transition">
-                Launch Evaluation →
+            <div class="pt-6 flex gap-2">
+              <button onclick="launchEventPortal('${evt.id}')" class="flex-1 bg-yellow-500 hover:bg-yellow-400 text-gray-950 font-black py-3 rounded uppercase tracking-wider text-xs shadow-lg transition">
+                Launch Portal →
+              </button>
+              <button onclick="editEventDefinition('${evt.id}')" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3.5 py-3 rounded text-xs font-bold uppercase tracking-wider border border-gray-700 transition" title="Edit Criteria">
+                ⚙️
               </button>
             </div>
           </div>
@@ -509,331 +645,497 @@
       });
     }
 
-    function selectEvent(eventId) {
-      activeEventId = eventId;
-      const ev = events[eventId];
-      document.getElementById('active-event-name-pill').innerText = ev.name;
-      document.getElementById('eval-section-title').innerText = `${ev.echelon} Evaluation Sheet`;
-      document.getElementById('leaderboard-title').innerText = `${ev.name} Leaderboard`;
+    // LAUNCH AN EVENT
+    function launchEventPortal(eventId) {
+      currentEventId = eventId;
+      const evt = eventsConfig[eventId];
 
-      // Adapt leadership fields based on echelon
-      if (ev.echelon === 'Platoon') {
-        document.getElementById('label-lead-1').innerText = "Platoon Leader (PL) Name";
-        document.getElementById('label-lead-2').innerText = "Platoon Sergeant (PSG) Name";
-        document.getElementById('wrapper-lead-3').classList.add('hidden');
+      // Update Nav labels
+      document.getElementById('active-event-name-display').innerText = evt.name;
+      document.getElementById('eval-section-title').innerText = `${evt.name} Evaluation`;
+      document.getElementById('eval-section-desc').innerText = `Record evaluation data for ${evt.name}. Evaluated on a 100% composite scale.`;
+      document.getElementById('eval-scope-badge').innerText = `ECHELON: ${evt.scope.toUpperCase()}`;
+
+      // Adjust Leadership Labels
+      if (evt.scope === 'platoon') {
+        document.getElementById('label-leader-1').innerText = "Platoon Leader (PL) Name";
+        document.getElementById('label-leader-2').innerText = "Platoon Sergeant (PSG) Name";
+        document.getElementById('container-leader-3').classList.add('hidden');
       } else {
-        document.getElementById('label-lead-1').innerText = "Squad Leader (SL) Name";
-        document.getElementById('label-lead-2').innerText = "Alpha Team Leader (TL-A) Name";
-        document.getElementById('label-lead-3').innerText = "Bravo Team Leader (TL-B) Name";
-        document.getElementById('wrapper-lead-3').classList.remove('hidden');
+        document.getElementById('label-leader-1').innerText = "Squad Leader (SL) Name";
+        document.getElementById('label-leader-2').innerText = "Alpha Team Leader (TL-A) Name";
+        document.getElementById('label-leader-3').innerText = "Bravo Team Leader (TL-B) Name";
+        document.getElementById('container-leader-3').classList.remove('hidden');
       }
 
-      // Populate Unit Select dropdown
-      populateUnitSelector(ev.echelon);
+      // Populate Unit Selector
+      populateUnitSelector(evt.scope);
 
-      // Render Dynamic Grading Sections
-      renderDynamicSections(ev.sections);
+      // Build Dynamic Evaluation Sections
+      buildDynamicSections(evt);
 
-      // Load Saved Evaluations for this Event
-      loadEventStorage();
+      // Load Saved Evaluations
+      loadSavedEvalsStore();
 
+      // Clear Form & Open Grade Tab
+      clearCurrentForm();
       switchView('grade');
     }
 
-    function populateUnitSelector(echelon) {
+    function populateUnitSelector(scope) {
       const select = document.getElementById('select-unit');
-      select.innerHTML = '<option value="">-- Choose Unit --</option>';
-
-      const targetList = echelon === 'Platoon' ? PLATOONS : SQUADS;
-      const companies = ["ABU", "Bushmaster", "Coldsteel"];
-
-      companies.forEach(co => {
-        let optgroup = `<optgroup label="${co} Company">`;
-        targetList.filter(u => u.company === co).forEach(u => {
-          optgroup += `<option value="${u.id}">${u.name}</option>`;
+      select.innerHTML = '<option value="">-- Choose Unit Element --</option>';
+      const roster = scope === 'platoon' ? platoonRoster : squadRoster;
+      
+      const coNames = ["ABU", "Bushmaster", "Coldsteel"];
+      coNames.forEach(co => {
+        let optgroup = document.createElement('optgroup');
+        optgroup.label = `${co} Company`;
+        Object.values(roster).filter(u => u.company === co).forEach(u => {
+          let opt = document.createElement('option');
+          opt.value = u.id;
+          opt.innerText = u.name;
+          optgroup.appendChild(opt);
         });
-        optgroup += `</optgroup>`;
-        select.innerHTML += optgroup;
+        select.appendChild(optgroup);
       });
     }
 
-    function renderDynamicSections(sections) {
+    // BUILD DYNAMIC GRADING SECTIONS
+    function buildDynamicSections(evt) {
       const container = document.getElementById('dynamic-sections-container');
       container.innerHTML = '';
-      activeScores = {};
+      formState = { gong: {}, rubrics: {}, numerics: {}, gates: {} };
 
-      sections.forEach((sec, sIdx) => {
-        activeScores[sec.id] = { type: sec.type, weight: sec.weight, marks: {} };
-
-        let itemsHtml = '';
-        if (sec.type === 'gong') {
-          itemsHtml = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4">`;
-          sec.items.forEach((item, iIdx) => {
-            itemsHtml += `
-              <div class="bg-gray-950 p-3 rounded border border-gray-800 flex justify-between items-center gap-2">
-                <span class="text-xs font-semibold text-gray-300">${iIdx + 1}. ${item}</span>
-                <div class="flex gap-2 shrink-0">
-                  <button onclick="setGoNoGo('${sec.id}', ${iIdx}, 'go')" id="btn-${sec.id}-${iIdx}-go" class="px-3 py-1 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-green-950">GO</button>
-                  <button onclick="setGoNoGo('${sec.id}', ${iIdx}, 'nogo')" id="btn-${sec.id}-${iIdx}-nogo" class="px-3 py-1 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-red-950">NO-GO</button>
-                </div>
-              </div>
-            `;
-          });
-          itemsHtml += `</div>`;
-        } else {
-          itemsHtml = `<div class="space-y-3 mt-4">`;
-          sec.items.forEach((item, iIdx) => {
-            itemsHtml += `
-              <div class="bg-gray-950 p-3.5 rounded border border-gray-800 flex flex-col md:flex-row justify-between md:items-center gap-3">
-                <span class="text-xs font-semibold text-gray-300">${iIdx + 1}. ${item}</span>
-                <div class="flex flex-wrap gap-2">
-                  <button onclick="setRubricMark('${sec.id}', ${iIdx}, 1)" id="btn-${sec.id}-${iIdx}-1" class="px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800">1: N/O</button>
-                  <button onclick="setRubricMark('${sec.id}', ${iIdx}, 2)" id="btn-${sec.id}-${iIdx}-2" class="px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800">2: NOT MET</button>
-                  <button onclick="setRubricMark('${sec.id}', ${iIdx}, 3)" id="btn-${sec.id}-${iIdx}-3" class="px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800">3: MET</button>
-                  <button onclick="setRubricMark('${sec.id}', ${iIdx}, 4)" id="btn-${sec.id}-${iIdx}-4" class="px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800">4: EXCEEDED</button>
-                </div>
-              </div>
-            `;
-          });
-          itemsHtml += `</div>`;
-        }
-
-        container.innerHTML += `
-          <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 shadow-md">
-            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-2 border-b border-gray-800 pb-3">
-              <div>
-                <h3 class="text-lg font-bold text-red-500 uppercase tracking-wide">${sec.title}</h3>
-                <span class="text-xs text-gray-400 font-mono">Weight: ${sec.weight}% of Total</span>
-              </div>
-              <span id="score-badge-${sec.id}" class="text-sm font-mono font-bold text-gray-300 bg-gray-950 px-3 py-1 rounded border border-gray-800">
-                Score: --%
-              </span>
+      evt.sections.forEach((sec, secIdx) => {
+        const secWrapper = document.createElement('div');
+        secWrapper.className = "bg-gray-900 p-6 rounded-lg border border-gray-800 shadow-md space-y-6 print:border-gray-400 print:text-black";
+        
+        let sectionHeader = `
+          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-gray-800 pb-3 print:border-gray-400">
+            <div>
+              <h3 class="text-xl font-bold text-yellow-500 uppercase tracking-wide print:text-black">${sec.title}</h3>
+              <p class="text-xs text-gray-400 print:text-gray-700">${sec.desc || ''}</p>
             </div>
-            ${itemsHtml}
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-mono font-bold bg-gray-950 px-2.5 py-1 rounded border border-gray-800 text-gray-400 print:border-none print:bg-transparent print:text-black">Weight: ${sec.weight}%</span>
+              <span id="score-sec-${sec.id}" class="text-base font-mono font-bold text-yellow-500 bg-gray-800 px-3 py-1 rounded border border-yellow-700 print:border-none print:bg-transparent print:text-black">Score: --%</span>
+            </div>
           </div>
         `;
+        secWrapper.innerHTML = sectionHeader;
+
+        // Content Area
+        const contentBox = document.createElement('div');
+        contentBox.className = "space-y-6";
+
+        // If section has numeric metric (e.g., target hits)
+        if (sec.numericMetric) {
+          contentBox.innerHTML += `
+            <div class="bg-gray-950 p-4 rounded border border-gray-800 print:border-none print:bg-transparent">
+              <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-2 print:text-black">${sec.numericMetric.label}</label>
+              <input type="number" id="num-${sec.id}" placeholder="0" min="0" max="${sec.numericMetric.max || 100}" class="w-full bg-gray-900 border border-gray-700 rounded p-3 text-white focus:ring-2 focus:ring-yellow-500 outline-none" oninput="handleNumericChange('${sec.id}', ${sec.numericMetric.max || 100})">
+            </div>
+          `;
+        }
+
+        // If section has binary maneuver gates
+        if (sec.gates && sec.gates.length > 0) {
+          let gatesHtml = `
+            <div>
+              <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider mb-3 border-l-4 border-yellow-500 pl-2 print:text-black">Critical Execution Gates</h4>
+              <div class="grid grid-cols-1 md:grid-cols-${Math.min(sec.gates.length, 3)} gap-4">
+          `;
+          sec.gates.forEach((gate, gIdx) => {
+            gatesHtml += `
+              <div class="bg-gray-950 p-4 rounded border border-gray-800 flex flex-col justify-between print:border-gray-400 print:bg-transparent">
+                <span class="text-xs font-semibold text-gray-300 print:text-black">${gate}</span>
+                <div class="flex gap-2 mt-3 no-print">
+                  <button type="button" onclick="setGateValue('${sec.id}', ${gIdx}, 'go')" id="gate-${sec.id}-${gIdx}-go" class="flex-1 py-2 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-green-950">GO</button>
+                  <button type="button" onclick="setGateValue('${sec.id}', ${gIdx}, 'nogo')" id="gate-${sec.id}-${gIdx}-nogo" class="flex-1 py-2 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-red-950">NO-GO</button>
+                </div>
+              </div>
+            `;
+          });
+          gatesHtml += `</div></div>`;
+          contentBox.innerHTML += gatesHtml;
+        }
+
+        // Section Type 1: GO / NO-GO checklist
+        if (sec.type === 'gong') {
+          let gongContainer = document.createElement('div');
+          gongContainer.className = "grid grid-cols-1 md:grid-cols-2 gap-3";
+          
+          sec.items.forEach((item, itemIdx) => {
+            const labelText = typeof item === 'string' ? item : item.label;
+            gongContainer.innerHTML += `
+              <div class="bg-gray-950 p-3 rounded border border-gray-800 flex justify-between items-center gap-3 print:border-gray-400 print:bg-transparent">
+                <span class="text-xs font-semibold text-gray-300 print:text-black">${itemIdx + 1}. ${labelText}</span>
+                <div class="flex gap-2 shrink-0 no-print">
+                  <button type="button" onclick="setGongValue('${sec.id}', ${itemIdx}, 'go')" id="gong-${sec.id}-${itemIdx}-go" class="px-3 py-1 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-green-950">GO</button>
+                  <button type="button" onclick="setGongValue('${sec.id}', ${itemIdx}, 'nogo')" id="gong-${sec.id}-${itemIdx}-nogo" class="px-3 py-1 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-red-950">NO-GO</button>
+                </div>
+              </div>
+            `;
+          });
+          contentBox.appendChild(gongContainer);
+        }
+
+        // Section Type 2: 1-4 Doctrinal Scale Rubrics
+        if (sec.type === 'rubric') {
+          let rubricContainer = document.createElement('div');
+          rubricContainer.className = "space-y-3";
+          
+          let currentCat = '';
+          sec.items.forEach((item, itemIdx) => {
+            const itemKey = item.key || `task_${itemIdx}`;
+            const itemCat = item.cat || 'Tactical Performance';
+
+            if (itemCat !== currentCat) {
+              currentCat = itemCat;
+              rubricContainer.innerHTML += `
+                <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider mt-4 mb-2 border-l-4 border-yellow-500 pl-2 print:text-black print:border-gray-400">${currentCat}</h4>
+              `;
+            }
+
+            rubricContainer.innerHTML += `
+              <div class="bg-gray-950 p-4 rounded border border-gray-800 flex flex-col md:flex-row justify-between md:items-center gap-3 print:border-gray-400 print:bg-transparent">
+                <span class="text-xs font-semibold text-gray-300 print:text-black">${item.label}</span>
+                <div class="flex flex-wrap gap-2 no-print">
+                  <button type="button" onclick="setRubricScore('${sec.id}', '${itemKey}', 1)" id="rub-${sec.id}-${itemKey}-1" class="px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800">1: N/O</button>
+                  <button type="button" onclick="setRubricScore('${sec.id}', '${itemKey}', 2)" id="rub-${sec.id}-${itemKey}-2" class="px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800">2: NOT MET</button>
+                  <button type="button" onclick="setRubricScore('${sec.id}', '${itemKey}', 3)" id="rub-${sec.id}-${itemKey}-3" class="px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800">3: MET</button>
+                  <button type="button" onclick="setRubricScore('${sec.id}', '${itemKey}', 4)" id="rub-${sec.id}-${itemKey}-4" class="px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800">4: EXCEEDED</button>
+                </div>
+              </div>
+            `;
+          });
+          contentBox.appendChild(rubricContainer);
+        }
+
+        secWrapper.appendChild(contentBox);
+        container.appendChild(secWrapper);
       });
     }
 
-    // Scoring Functions
-    function setGoNoGo(sectionId, index, mark) {
-      activeScores[sectionId].marks[index] = mark;
-      const goBtn = document.getElementById(`btn-${sectionId}-${index}-go`);
-      const nogoBtn = document.getElementById(`btn-${sectionId}-${index}-nogo`);
+    // SCORING HANDLERS
+    function setGongValue(secId, idx, val) {
+      if (!formState.gong[secId]) formState.gong[secId] = {};
+      formState.gong[secId][idx] = val;
 
-      if (mark === 'go') {
+      const goBtn = document.getElementById(`gong-${secId}-${idx}-go`);
+      const nogoBtn = document.getElementById(`gong-${secId}-${idx}-nogo`);
+
+      if (val === 'go') {
         goBtn.className = "px-3 py-1 text-xs rounded font-bold border border-green-600 bg-green-600 text-white";
         nogoBtn.className = "px-3 py-1 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-red-950";
       } else {
         nogoBtn.className = "px-3 py-1 text-xs rounded font-bold border border-red-600 bg-red-600 text-white";
         goBtn.className = "px-3 py-1 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-green-950";
       }
-      recalculateSectionScore(sectionId);
+      calculateOverallScores();
     }
 
-    function setRubricMark(sectionId, index, score) {
-      activeScores[sectionId].marks[index] = score;
+    function setGateValue(secId, idx, val) {
+      if (!formState.gates[secId]) formState.gates[secId] = {};
+      formState.gates[secId][idx] = val;
 
-      for (let s = 1; s <= 4; s++) {
-        document.getElementById(`btn-${sectionId}-${index}-${s}`).className = "px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800";
-      }
+      const goBtn = document.getElementById(`gate-${secId}-${idx}-go`);
+      const nogoBtn = document.getElementById(`gate-${secId}-${idx}-nogo`);
 
-      const activeBtn = document.getElementById(`btn-${sectionId}-${index}-${score}`);
-      if (score === 1) activeBtn.className = "px-2.5 py-1 text-xs font-bold rounded border border-red-800 bg-red-800 text-white";
-      if (score === 2) activeBtn.className = "px-2.5 py-1 text-xs font-bold rounded border border-yellow-700 bg-yellow-700 text-white";
-      if (score === 3) activeBtn.className = "px-2.5 py-1 text-xs font-bold rounded border border-blue-600 bg-blue-600 text-white";
-      if (score === 4) activeBtn.className = "px-2.5 py-1 text-xs font-bold rounded border border-green-600 bg-green-600 text-white";
-
-      recalculateSectionScore(sectionId);
-    }
-
-    function recalculateSectionScore(sectionId) {
-      const secData = activeScores[sectionId];
-      const ev = events[activeEventId];
-      const sectionConfig = ev.sections.find(s => s.id === sectionId);
-      const totalItems = sectionConfig.items.length;
-
-      let pct = 0;
-      if (secData.type === 'gong') {
-        const goes = Object.values(secData.marks).filter(v => v === 'go').length;
-        pct = Math.round((goes / totalItems) * 100);
+      if (val === 'go') {
+        goBtn.className = "flex-1 py-2 text-xs rounded font-bold border border-green-600 bg-green-600 text-white";
+        nogoBtn.className = "flex-1 py-2 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-red-950";
       } else {
-        let sum = 0;
-        const vals = Object.values(secData.marks);
-        if (vals.length > 0) {
-          vals.forEach(v => {
-            if (v === 2) sum += 1.5;
-            else if (v === 3) sum += 3;
-            else if (v === 4) sum += 4;
-          });
-          pct = Math.round((sum / (totalItems * 4)) * 100);
-        }
+        nogoBtn.className = "flex-1 py-2 text-xs rounded font-bold border border-red-600 bg-red-600 text-white";
+        goBtn.className = "flex-1 py-2 text-xs rounded font-bold border border-gray-700 text-gray-400 hover:bg-green-950";
       }
-
-      document.getElementById(`score-badge-${sectionId}`).innerText = `Score: ${pct}%`;
-      return pct;
+      calculateOverallScores();
     }
 
-    // Save & Load
-    function saveEvaluation() {
-      const unitId = document.getElementById('select-unit').value;
-      if (!unitId) {
-        alert("Please select a unit to evaluate.");
-        return;
+    function setRubricScore(secId, key, scoreVal) {
+      if (!formState.rubrics[secId]) formState.rubrics[secId] = {};
+      formState.rubrics[secId][key] = scoreVal;
+
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`rub-${secId}-${key}-${i}`).className = "px-2.5 py-1 text-xs font-bold rounded border border-gray-700 text-gray-400 hover:bg-gray-800";
       }
+      const activeBtn = document.getElementById(`rub-${secId}-${key}-${scoreVal}`);
+      if (scoreVal === 1) activeBtn.className = "px-2.5 py-1 text-xs font-bold rounded border border-red-800 bg-red-800 text-white";
+      if (scoreVal === 2) activeBtn.className = "px-2.5 py-1 text-xs font-bold rounded border border-yellow-700 bg-yellow-700 text-white";
+      if (scoreVal === 3) activeBtn.className = "px-2.5 py-1 text-xs font-bold rounded border border-blue-600 bg-blue-600 text-white";
+      if (scoreVal === 4) activeBtn.className = "px-2.5 py-1 text-xs font-bold rounded border border-green-600 bg-green-600 text-white";
 
-      const ev = events[activeEventId];
-      let overallWeighted = 0;
+      calculateOverallScores();
+    }
 
-      ev.sections.forEach(sec => {
-        const pct = recalculateSectionScore(sec.id);
-        overallWeighted += pct * (sec.weight / 100);
+    function handleNumericChange(secId, max) {
+      const val = parseInt(document.getElementById(`num-${secId}`).value) || 0;
+      formState.numerics[secId] = Math.min(val, max);
+      calculateOverallScores();
+    }
+
+    // CALCULATION LOGIC
+    function calculateOverallScores() {
+      const evt = eventsConfig[currentEventId];
+      if (!evt) return;
+
+      let grandTotalScore = 0;
+      let totalWeightApplied = 0;
+
+      evt.sections.forEach(sec => {
+        let secScore = 0;
+
+        if (sec.type === 'gong') {
+          const totalItems = sec.items.length;
+          const assigned = formState.gong[sec.id] || {};
+          const goes = Object.values(assigned).filter(v => v === 'go').length;
+          secScore = totalItems > 0 ? (goes / totalItems) * 100 : 0;
+        } 
+        else if (sec.type === 'rubric') {
+          let pointsAchieved = 0;
+          let maxPoints = 0;
+
+          // Numeric metric portion (up to 30% of section)
+          if (sec.numericMetric) {
+            const rawVal = formState.numerics[sec.id] || 0;
+            const maxVal = sec.numericMetric.max || 100;
+            pointsAchieved += (rawVal / maxVal) * 30;
+            maxPoints += 30;
+          }
+
+          // Gate portion (up to 15% of section)
+          if (sec.gates && sec.gates.length > 0) {
+            const gatesAssigned = formState.gates[sec.id] || {};
+            const gateGoes = Object.values(gatesAssigned).filter(v => v === 'go').length;
+            pointsAchieved += (gateGoes / sec.gates.length) * 15;
+            maxPoints += 15;
+          }
+
+          // Rubrics portion (balance of section, e.g., 55%)
+          const rubricTargetWeight = 100 - maxPoints;
+          const rubricAssigned = formState.rubrics[sec.id] || {};
+          let rubricSum = 0;
+          const totalRubricItems = sec.items.length;
+
+          Object.values(rubricAssigned).forEach(val => {
+            if (val === 2) rubricSum += 1.5;
+            else if (val === 3) rubricSum += 3;
+            else if (val === 4) rubricSum += 4;
+          });
+
+          const maxRubricSum = totalRubricItems * 4;
+          if (maxRubricSum > 0) {
+            pointsAchieved += (rubricSum / maxRubricSum) * rubricTargetWeight;
+          }
+          maxPoints += rubricTargetWeight;
+
+          secScore = maxPoints > 0 ? (pointsAchieved / maxPoints) * 100 : 0;
+        }
+
+        secScore = Math.min(Math.round(secScore), 100);
+        
+        const scoreBadge = document.getElementById(`score-sec-${sec.id}`);
+        if (scoreBadge) {
+          scoreBadge.innerText = `Score: ${secScore}%`;
+        }
+
+        grandTotalScore += (secScore * (sec.weight / 100));
+        totalWeightApplied += sec.weight;
       });
 
-      const finalRollUp = Math.round(overallWeighted);
-
-      activeEvaluations[unitId] = {
-        unitId,
-        evaluatorName: document.getElementById('evaluator-name').value,
-        evalDate: document.getElementById('eval-date').value,
-        lead1: document.getElementById('lead-1-name').value,
-        lead2: document.getElementById('lead-2-name').value,
-        lead3: document.getElementById('lead-3-name').value,
-        briefDuration: document.getElementById('brief-duration').value,
-        scores: JSON.parse(JSON.stringify(activeScores)),
-        overall: finalRollUp
-      };
-
-      localStorage.setItem(`evals_${activeEventId}`, JSON.stringify(activeEvaluations));
-      alert("Evaluation successfully saved!");
-      calculateAverages();
-      renderRankingsTable();
+      const finalScore = Math.round(grandTotalScore);
+      document.getElementById('calculated-live-score').innerText = `${finalScore}%`;
+      return finalScore;
     }
 
-    function loadUnitData() {
+    // PERSISTENCE & EVALUATION SAVE
+    function loadSavedEvalsStore() {
+      const storeKey = `bulldog_evals_${currentEventId}`;
+      const saved = localStorage.getItem(storeKey);
+      activeEvals = saved ? JSON.parse(saved) : {};
+    }
+
+    function saveCurrentEvaluation() {
       const unitId = document.getElementById('select-unit').value;
-      if (!unitId || !activeEvaluations[unitId]) {
-        clearUnitForm(true);
+      if (!unitId) {
+        alert("Please select a unit element before saving.");
         return;
       }
 
-      const data = activeEvaluations[unitId];
-      document.getElementById('evaluator-name').value = data.evaluatorName || '';
-      document.getElementById('eval-date').value = data.evalDate || '';
-      document.getElementById('lead-1-name').value = data.lead1 || '';
-      document.getElementById('lead-2-name').value = data.lead2 || '';
-      document.getElementById('lead-3-name').value = data.lead3 || '';
-      document.getElementById('brief-duration').value = data.briefDuration || '';
+      const evt = eventsConfig[currentEventId];
+      const roster = evt.scope === 'platoon' ? platoonRoster : squadRoster;
+      const unitObj = roster[unitId];
+      const finalRollup = calculateOverallScores();
 
-      if (data.scores) {
-        Object.entries(data.scores).forEach(([secId, secData]) => {
-          if (activeScores[secId]) {
-            Object.entries(secData.marks).forEach(([idx, mark]) => {
-              if (secData.type === 'gong') {
-                setGoNoGo(secId, parseInt(idx), mark);
-              } else {
-                setRubricMark(secId, parseInt(idx), mark);
-              }
-            });
-          }
-        });
-      }
+      activeEvals[unitId] = {
+        unitId,
+        unitName: unitObj.name,
+        company: unitObj.company,
+        evaluatorName: document.getElementById('evaluator-name').value,
+        evalDate: document.getElementById('eval-date').value,
+        lead1: document.getElementById('leader-1-name').value,
+        lead2: document.getElementById('leader-2-name').value,
+        lead3: document.getElementById('leader-3-name').value,
+        duration: document.getElementById('brief-duration').value,
+        formState: JSON.parse(JSON.stringify(formState)),
+        aar: {
+          sustains: document.getElementById('aar-sustains').value,
+          improves: document.getElementById('aar-improves').value,
+          notes: document.getElementById('aar-notes').value
+        },
+        overall: finalRollup
+      };
+
+      const storeKey = `bulldog_evals_${currentEventId}`;
+      localStorage.setItem(storeKey, JSON.stringify(activeEvals));
+      
+      alert(`Evaluation saved successfully for ${unitObj.name}!`);
     }
 
-    function clearUnitForm(preserveUnit = false) {
+    function loadUnitEvaluation() {
+      const unitId = document.getElementById('select-unit').value;
+      clearCurrentForm(true);
+
+      if (!unitId || !activeEvals[unitId]) return;
+
+      const data = activeEvals[unitId];
+      document.getElementById('evaluator-name').value = data.evaluatorName || '';
+      document.getElementById('eval-date').value = data.evalDate || '';
+      document.getElementById('leader-1-name').value = data.lead1 || '';
+      document.getElementById('leader-2-name').value = data.lead2 || '';
+      document.getElementById('leader-3-name').value = data.lead3 || '';
+      document.getElementById('brief-duration').value = data.duration || '';
+
+      document.getElementById('aar-sustains').value = data.aar ? data.aar.sustains : '';
+      document.getElementById('aar-improves').value = data.aar ? data.aar.improves : '';
+      document.getElementById('aar-notes').value = data.aar ? data.aar.notes : '';
+
+      if (data.formState) {
+        formState = JSON.parse(JSON.stringify(data.formState));
+        
+        // Restore GONGs
+        Object.entries(formState.gong).forEach(([secId, items]) => {
+          Object.entries(items).forEach(([idx, val]) => {
+            setGongValue(secId, idx, val);
+          });
+        });
+
+        // Restore Gates
+        Object.entries(formState.gates).forEach(([secId, items]) => {
+          Object.entries(items).forEach(([idx, val]) => {
+            setGateValue(secId, idx, val);
+          });
+        });
+
+        // Restore Rubrics
+        Object.entries(formState.rubrics).forEach(([secId, items]) => {
+          Object.entries(items).forEach(([key, val]) => {
+            setRubricScore(secId, key, val);
+          });
+        });
+
+        // Restore Numerics
+        Object.entries(formState.numerics).forEach(([secId, val]) => {
+          const input = document.getElementById(`num-${secId}`);
+          if (input) input.value = val;
+        });
+      }
+
+      calculateOverallScores();
+    }
+
+    function clearCurrentForm(preserveUnit = false) {
       if (!preserveUnit) {
         document.getElementById('select-unit').value = '';
       }
       document.getElementById('evaluator-name').value = '';
-      document.getElementById('lead-1-name').value = '';
-      document.getElementById('lead-2-name').value = '';
-      document.getElementById('lead-3-name').value = '';
+      document.getElementById('leader-1-name').value = '';
+      document.getElementById('leader-2-name').value = '';
+      document.getElementById('leader-3-name').value = '';
       document.getElementById('brief-duration').value = '';
 
-      const ev = events[activeEventId];
-      renderDynamicSections(ev.sections);
+      document.getElementById('aar-sustains').value = '';
+      document.getElementById('aar-improves').value = '';
+      document.getElementById('aar-notes').value = '';
+
+      formState = { gong: {}, rubrics: {}, numerics: {}, gates: {} };
+      
+      const evt = eventsConfig[currentEventId];
+      if (evt) {
+        buildDynamicSections(evt);
+      }
+      
+      document.getElementById('calculated-live-score').innerText = "--%";
     }
 
-    function loadEventStorage() {
-      const saved = localStorage.getItem(`evals_${activeEventId}`);
-      activeEvaluations = saved ? JSON.parse(saved) : {};
-      calculateAverages();
-      renderRankingsTable();
-    }
+    // RANKINGS & LEADERBOARD VIEW
+    function renderRankingsView() {
+      const evt = eventsConfig[currentEventId];
+      const roster = evt.scope === 'platoon' ? platoonRoster : squadRoster;
 
-    function calculateAverages() {
-      const sums = { ABU: 0, Bushmaster: 0, Coldsteel: 0 };
-      const counts = { ABU: 0, Bushmaster: 0, Coldsteel: 0 };
+      document.getElementById('leaderboard-heading').innerText = `${evt.name} Leaderboard`;
+      document.getElementById('leaderboard-total-count').innerText = `${Object.keys(roster).length} Total Elements`;
 
-      const ev = events[activeEventId];
-      const targetList = ev.echelon === 'Platoon' ? PLATOONS : SQUADS;
+      // Company Rollups
+      const coSums = { ABU: 0, Bushmaster: 0, Coldsteel: 0 };
+      const coCounts = { ABU: 0, Bushmaster: 0, Coldsteel: 0 };
 
-      Object.values(activeEvaluations).forEach(e => {
-        const found = targetList.find(u => u.id === e.unitId);
-        if (found && sums[found.company] !== undefined) {
-          sums[found.company] += e.overall;
-          counts[found.company]++;
+      Object.values(activeEvals).forEach(ev => {
+        if (coSums[ev.company] !== undefined) {
+          coSums[ev.company] += ev.overall;
+          coCounts[ev.company]++;
         }
       });
 
-      const avgAbu = counts.ABU > 0 ? Math.round(sums.ABU / counts.ABU) : null;
-      const avgBush = counts.Bushmaster > 0 ? Math.round(sums.Bushmaster / counts.Bushmaster) : null;
-      const avgCold = counts.Coldsteel > 0 ? Math.round(sums.Coldsteel / counts.Coldsteel) : null;
+      document.getElementById('stat-avg-abu').innerText = coCounts.ABU > 0 ? `${Math.round(coSums.ABU / coCounts.ABU)}%` : '--';
+      document.getElementById('stat-avg-bush').innerText = coCounts.Bushmaster > 0 ? `${Math.round(coSums.Bushmaster / coCounts.Bushmaster)}%` : '--';
+      document.getElementById('stat-avg-cold').innerText = coCounts.Coldsteel > 0 ? `${Math.round(coSums.Coldsteel / coCounts.Coldsteel)}%` : '--';
 
-      document.getElementById('avg-abu').innerText = avgAbu !== null ? `${avgAbu}%` : '--';
-      document.getElementById('avg-bush').innerText = avgBush !== null ? `${avgBush}%` : '--';
-      document.getElementById('avg-cold').innerText = avgCold !== null ? `${avgCold}%` : '--';
-
-      let topUnitName = '--';
-      let topScore = -1;
-      Object.values(activeEvaluations).forEach(e => {
-        if (e.overall > topScore) {
-          topScore = e.overall;
-          const found = targetList.find(u => u.id === e.unitId);
-          topUnitName = found ? found.name : e.unitId;
+      // Top Unit
+      let topName = '--';
+      let topVal = -1;
+      Object.values(activeEvals).forEach(ev => {
+        if (ev.overall > topVal) {
+          topVal = ev.overall;
+          topName = ev.unitName;
         }
       });
-      document.getElementById('top-unit').innerText = topUnitName !== '--' ? `${topUnitName} (${topScore}%)` : '--';
-    }
+      document.getElementById('stat-top-unit').innerText = topVal !== -1 ? `${topName} (${topVal}%)` : '--';
 
-    function renderRankingsTable() {
-      const tbody = document.getElementById('rankings-tbody');
+      // Render Leaderboard
+      const tbody = document.getElementById('rankings-table-body');
       tbody.innerHTML = '';
 
-      const ev = events[activeEventId];
-      const targetList = ev.echelon === 'Platoon' ? PLATOONS : SQUADS;
-
-      const ranked = targetList.map(u => {
-        const evalData = activeEvaluations[u.id];
+      const ranked = Object.values(roster).map(u => {
+        const ev = activeEvals[u.id];
         let leadText = '-- / --';
-        if (evalData) {
-          leadText = evalData.lead3 
-            ? `${evalData.lead1 || '--'} | ${evalData.lead2 || '--'} | ${evalData.lead3 || '--'}`
-            : `${evalData.lead1 || '--'} / ${evalData.lead2 || '--'}`;
+        if (ev) {
+          leadText = evt.scope === 'platoon' ? `${ev.lead1 || '--'} / ${ev.lead2 || '--'}` : `${ev.lead1 || '--'} | ${ev.lead2 || '--'}`;
         }
         return {
           ...u,
           lead: leadText,
-          overall: evalData ? evalData.overall : -1
+          overall: ev ? ev.overall : -1
         };
       }).sort((a, b) => b.overall - a.overall);
 
-      ranked.forEach((u, idx) => {
-        const rankText = u.overall !== -1 ? idx + 1 : '--';
-        const overallText = u.overall !== -1 ? `${u.overall}%` : 'UNGRADED';
-        const rowClass = u.overall !== -1 ? "hover:bg-gray-800/50" : "opacity-50 hover:bg-gray-800/20";
-        const badgeClass = u.overall !== -1 ? "bg-red-950 text-red-400 border border-red-800" : "bg-gray-800 text-gray-400";
+      ranked.forEach((u, i) => {
+        const isGraded = u.overall !== -1;
+        const rankText = isGraded ? i + 1 : '--';
+        const badgeClass = isGraded ? 'bg-yellow-500 text-gray-950 border border-yellow-600' : 'bg-gray-800 text-gray-500';
+        const scoreText = isGraded ? `${u.overall}%` : 'UNGRADED';
 
         tbody.innerHTML += `
-          <tr class="${rowClass} transition">
-            <td class="p-4 font-bold text-gray-400">${rankText}</td>
+          <tr class="hover:bg-gray-800/40 transition">
+            <td class="p-4 font-mono font-bold text-gray-400">${rankText}</td>
             <td class="p-4 font-extrabold text-white">${u.name}</td>
-            <td class="p-4 text-gray-300 font-semibold">${u.lead}</td>
-            <td class="p-4 text-center">
-              <span class="px-3 py-1 text-xs font-black rounded-full ${badgeClass}">${overallText}</span>
+            <td class="p-4 text-gray-300">${u.lead}</td>
+            <td class="p-4 text-center font-mono">
+              <span class="px-3 py-1 text-xs font-black rounded-full ${badgeClass}">${scoreText}</span>
             </td>
             <td class="p-4 text-center">
-              <button onclick="shortcutToGrade('${u.id}')" class="px-4 py-1.5 text-xs font-black rounded uppercase tracking-wider bg-red-600 hover:bg-red-500 text-white transition shadow">Grade</button>
+              <button onclick="shortcutToGrade('${u.id}')" class="px-4 py-1.5 text-xs font-black rounded uppercase tracking-wider bg-yellow-500 hover:bg-yellow-400 text-gray-950 transition shadow">Grade</button>
             </td>
           </tr>
         `;
@@ -842,39 +1144,178 @@
 
     function shortcutToGrade(unitId) {
       document.getElementById('select-unit').value = unitId;
-      loadUnitData();
-      switchView('grade');
+      loadUnitEvaluation();
+      switchEventTab('grade');
     }
 
-    // Top Navigation View Switcher
-    function switchView(viewId) {
-      document.getElementById('view-home').classList.add('hidden');
-      document.getElementById('view-grade').classList.add('hidden');
-      document.getElementById('view-rankings').classList.add('hidden');
-
-      document.getElementById('nav-home').className = "flex-1 py-3 text-center text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition text-gray-400";
-      document.getElementById('nav-grade').className = "flex-1 py-3 text-center text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition text-gray-400";
-      document.getElementById('nav-rankings').className = "flex-1 py-3 text-center text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition text-gray-400";
-
-      const btnHome = document.getElementById('btn-header-home');
-
-      if (viewId === 'home') {
-        document.getElementById('view-home').classList.remove('hidden');
-        document.getElementById('nav-home').className = "flex-1 py-3 text-center text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition active-nav";
-        btnHome.classList.add('hidden');
-      } else if (viewId === 'grade') {
-        document.getElementById('view-grade').classList.remove('hidden');
-        document.getElementById('nav-grade').className = "flex-1 py-3 text-center text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition active-nav";
-        btnHome.classList.remove('hidden');
-      } else if (viewId === 'rankings') {
-        document.getElementById('view-rankings').classList.remove('hidden');
-        document.getElementById('nav-rankings').className = "flex-1 py-3 text-center text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition active-nav";
-        btnHome.classList.remove('hidden');
-        calculateAverages();
-        renderRankingsTable();
+    // ================= ADMIN & CUSTOM EVENT BUILDER =================
+    function toggleAdminPrompt() {
+      if (isAdminUnlocked) {
+        isAdminUnlocked = false;
+        document.getElementById('badge-admin-status').classList.add('hidden');
+        document.getElementById('btn-admin-auth').innerText = "Admin Settings";
+        alert("Admin mode locked.");
+        return;
       }
+
+      const input = prompt("Enter Battalion Admin Security Key:");
+      if (ADMIN_PASSWORDS.includes(input)) {
+        isAdminUnlocked = true;
+        document.getElementById('badge-admin-status').classList.remove('hidden');
+        document.getElementById('btn-admin-auth').innerText = "Lock Admin";
+        alert("Battalion Admin Authorized! You can now create and modify custom event criteria.");
+      } else if (input !== null) {
+        alert("Access Denied. Invalid Authorization Token.");
+      }
+    }
+
+    function openEventBuilder(eventId = null) {
+      if (!isAdminUnlocked) {
+        alert("Admin Authorization Required: Please click 'Admin Settings' in the top header and enter the battalion key.");
+        return;
+      }
+      
+      builderEditEventId = eventId;
+      const container = document.getElementById('builder-sections-container');
+      container.innerHTML = '';
+
+      if (eventId && eventsConfig[eventId]) {
+        const ev = eventsConfig[eventId];
+        document.getElementById('builder-title').innerText = `Edit Criteria: ${ev.name}`;
+        document.getElementById('builder-name').value = ev.name;
+        document.getElementById('builder-scope').value = ev.scope;
+        document.getElementById('builder-ref').value = ev.ref || '';
+        document.getElementById('builder-desc').value = ev.desc || '';
+        
+        ev.sections.forEach(sec => addBuilderSection(sec));
+      } else {
+        document.getElementById('builder-title').innerText = "Create New Custom Event";
+        document.getElementById('builder-name').value = '';
+        document.getElementById('builder-scope').value = 'platoon';
+        document.getElementById('builder-ref').value = '';
+        document.getElementById('builder-desc').value = '';
+        
+        // Blank canvas per user request
+      }
+
+      switchView('admin');
+    }
+
+    function editEventDefinition(eventId) {
+      openEventBuilder(eventId);
+    }
+
+    function addBuilderSection(data = null) {
+      const container = document.getElementById('builder-sections-container');
+      const idx = container.children.length;
+      
+      const title = data ? data.title : `Section ${idx + 1}`;
+      const weight = data ? data.weight : 25;
+      const type = data ? data.type : 'gong';
+      let itemsText = '';
+      
+      if (data && data.items) {
+        if (type === 'gong') {
+          itemsText = data.items.map(it => typeof it === 'string' ? it : it.label).join('\n');
+        } else {
+          itemsText = data.items.map(it => `${it.cat || 'Phase'} | ${it.label}`).join('\n');
+        }
+      }
+
+      const secDiv = document.createElement('div');
+      secDiv.className = "bg-gray-950 p-4 rounded-lg border border-gray-800 space-y-4 builder-section-item";
+      secDiv.innerHTML = `
+        <div class="flex justify-between items-center gap-2">
+          <span class="text-xs font-black text-yellow-500 uppercase tracking-widest">Section ${idx + 1}</span>
+          <button type="button" onclick="this.closest('.builder-section-item').remove()" class="text-xs text-gray-500 hover:text-red-400 font-bold uppercase">Remove</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Section Title</label>
+            <input type="text" value="${title}" class="sec-title w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs text-white focus:ring-1 focus:ring-yellow-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Weight Percentage (%)</label>
+            <input type="number" value="${weight}" min="1" max="100" class="sec-weight w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs text-white focus:ring-1 focus:ring-yellow-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Grading Format</label>
+            <select class="sec-type w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs text-white focus:ring-1 focus:ring-yellow-500 outline-none">
+              <option value="gong" ${type === 'gong' ? 'selected' : ''}>GO / NO-GO Checklist</option>
+              <option value="rubric" ${type === 'rubric' ? 'selected' : ''}>1-4 Doctrinal Rubrics Scale</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Graded Items (One Per Line - For Rubrics use format: Category | Task Label)</label>
+          <textarea rows="4" class="sec-items w-full bg-gray-900 border border-gray-700 rounded p-2 text-xs font-mono text-white focus:ring-1 focus:ring-yellow-500 outline-none">${itemsText}</textarea>
+        </div>
+      `;
+      
+      container.appendChild(secDiv);
+    }
+
+    function saveCustomEventDefinition() {
+      const name = document.getElementById('builder-name').value.trim();
+      const scope = document.getElementById('builder-scope').value;
+      const ref = document.getElementById('builder-ref').value.trim();
+      const desc = document.getElementById('builder-desc').value.trim();
+
+      if (!name) {
+        alert("Please provide an Event Title.");
+        return;
+      }
+
+      const secElements = document.querySelectorAll('.builder-section-item');
+      if (secElements.length === 0) {
+        alert("Please add at least one grading section.");
+        return;
+      }
+
+      const sections = [];
+      secElements.forEach((el, idx) => {
+        const title = el.querySelector('.sec-title').value.trim() || `Section ${idx + 1}`;
+        const weight = parseInt(el.querySelector('.sec-weight').value) || 20;
+        const type = el.querySelector('.sec-type').value;
+        const rawItems = el.querySelector('.sec-items').value.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+
+        let parsedItems = [];
+        if (type === 'gong') {
+          parsedItems = rawItems;
+        } else {
+          parsedItems = rawItems.map(l => {
+            const parts = l.split('|');
+            if (parts.length >= 2) {
+              return { cat: parts[0].trim(), label: parts[1].trim(), key: parts[1].trim().toLowerCase().replace(/[^a-z0-9]/g, '_') };
+            }
+            return { cat: 'Tactical Task', label: l, key: l.toLowerCase().replace(/[^a-z0-9]/g, '_') };
+          });
+        }
+
+        sections.push({
+          id: `sec_${idx}_${Date.now()}`,
+          title,
+          weight,
+          type,
+          items: parsedItems
+        });
+      });
+
+      const eventId = builderEditEventId || name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+
+      eventsConfig[eventId] = {
+        id: eventId,
+        name,
+        scope,
+        ref,
+        desc,
+        sections
+      };
+
+      localStorage.setItem('bulldog_events_catalog', JSON.stringify(eventsConfig));
+      alert("Custom event and rubrics saved successfully!");
+      switchView('home');
     }
   </script>
 </body>
 </html>
-```
